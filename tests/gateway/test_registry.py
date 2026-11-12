@@ -131,6 +131,22 @@ class ToolKeyTests(TestCase):
         tool.clear_tool_key()
         self.assertIsNone(tool.get_tool_key())
 
+    def test_auth_headers(self):
+        self.assertEqual(Tool(**toolkit_fields()).auth_headers(), {})
+        # Unsaved, so only auth_headers() can register this header name for redaction.
+        tool = Tool(**toolkit_fields(key_header='X-Auth-Headers-Test'))
+        tool.set_tool_key('sentinel-tool-key-456')
+        self.assertIn('sentinel', redact_text('X-Auth-Headers-Test: sentinel-tool-key-456'))
+        self.assertEqual(tool.auth_headers(), {'X-Auth-Headers-Test': 'sentinel-tool-key-456'})
+        self.assertNotIn('sentinel', redact_text('X-Auth-Headers-Test: sentinel-tool-key-456'))
+
+    def test_auth_headers_raise_on_an_undecryptable_key(self):
+        with override_settings(GATEWAY_ENCRYPTION_KEYS=[OLD_KEY]):
+            tool = Tool(**toolkit_fields())
+            tool.set_tool_key('k')
+        with override_settings(GATEWAY_ENCRYPTION_KEYS=[NEW_KEY]), self.assertRaises(InvalidToken):
+            tool.auth_headers()
+
     def test_reachability(self):
         open_tool = Tool(**toolkit_fields())
         self.assertEqual(open_tool.reachability, 'open')

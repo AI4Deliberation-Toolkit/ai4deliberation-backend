@@ -207,6 +207,14 @@ class Tool(models.Model):
         """Decrypt at call time only. Raises InvalidToken if GATEWAY_ENCRYPTION_KEYS can't read it."""
         return decrypt(self.tool_key) if self.tool_key else None
 
+    def auth_headers(self) -> dict[str, str]:
+        """The tool key as an outbound header, or {} for an open tool. Raises InvalidToken like get_tool_key."""
+        key = self.get_tool_key()
+        if not key:
+            return {}
+        register_sensitive_header(self.key_header)
+        return {self.key_header: key}
+
     @property
     def reachability(self) -> str:
         if not self.tool_key:

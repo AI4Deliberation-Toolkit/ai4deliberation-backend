@@ -20,7 +20,6 @@ from gateway.errors import (
     INTERNAL, INVALID_REQUEST, METHOD_NOT_ALLOWED, OPERATION_NOT_FOUND, TOOL_AUTH_FAILED, TOOL_BAD_RESPONSE,
     TOOL_ERROR, TOOL_NOT_FOUND, TOOL_TIMEOUT, TOOL_UNREACHABLE, GatewayError,
 )
-from gateway.logging_filters import register_sensitive_header
 from gateway.models import Tool
 from gateway.schemas import Envelope
 
@@ -175,13 +174,10 @@ def _outbound_headers(request, tool: Tool, *, read: bool) -> dict[str, str | byt
         # encoding back gives the original bytes, which httpx sends verbatim (a str must be ASCII).
         headers['X-User-Context'] = user_context.encode('latin-1')
     try:
-        key = tool.get_tool_key()
+        headers.update(tool.auth_headers())
     except InvalidToken:
         logger.warning('The tool key of %s cannot be decrypted with GATEWAY_ENCRYPTION_KEYS', tool.tool_id)
         raise GatewayError(INTERNAL) from None
-    if key:
-        register_sensitive_header(tool.key_header)
-        headers[tool.key_header] = key
     return headers
 
 

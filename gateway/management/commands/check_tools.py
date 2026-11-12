@@ -3,7 +3,6 @@ from cryptography.fernet import InvalidToken
 from django.core.management.base import BaseCommand, CommandError
 
 from gateway import http
-from gateway.logging_filters import register_sensitive_header
 from gateway.models import Tool
 
 HEALTH_TIMEOUT_SECONDS = 10
@@ -27,15 +26,11 @@ class Command(BaseCommand):
 
     def _check(self, client, tool):
         try:
-            key = tool.get_tool_key()
+            headers = tool.auth_headers()
         except InvalidToken:
             return 'KEY ERROR (tool key cannot be decrypted)'
         if not tool.health_path:
             return 'no health_path'
-        headers = {}
-        if key:
-            register_sensitive_header(tool.key_header)
-            headers[tool.key_header] = key
         try:
             response = client.get(tool.base_url + tool.health_path, headers=headers)
         except httpx.HTTPError as exc:
