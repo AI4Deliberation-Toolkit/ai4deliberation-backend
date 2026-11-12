@@ -20,7 +20,8 @@ api = NinjaAPI(
         'Opt-in gateway that calls partner AI tools on behalf of platforms, in one envelope. '
         'Send your platform key in X-Gateway-Key. Errors share one shape: {"error": {source, code, message, '
         'request_id, …}}. On 502 or 504, a platform that holds its own key for a tool (reachability "direct" '
-        'or "open") may fall back to calling the tool directly.'
+        'or "open") may fall back to calling the tool directly. Paths take no trailing slash: '
+        '/api/v1/tools/ is a plain 404, not the catalogue.'
     ),
     urls_namespace='gateway',
     docs_url='/docs',

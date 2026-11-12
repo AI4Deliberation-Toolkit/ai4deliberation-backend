@@ -181,5 +181,8 @@ LOGGING = {
         'httpcore': {'level': 'WARNING'},
         # One line per unified call: request_id platform tool_id operation status duration_ms.
         'gateway.access': {'level': 'INFO'},
+        # Not configured here: uvicorn.error and uvicorn.access sit outside this dict and the redaction
+        # filter. uvicorn.access has no handler today, so nothing is logged; don't add --access-logfile
+        # (staging compose, docker/pod/app-start.sh), or it would print client IPs and URLs unfiltered.
     },
 }
