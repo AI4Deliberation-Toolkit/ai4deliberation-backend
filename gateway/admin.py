@@ -75,6 +75,9 @@ class ToolAdminForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['adapter'].choices = [(name, name) for name in sorted(ADAPTERS)]
+        # A new tool's adapter is blank, so the browser would select the first in the list (kg_rag).
+        if not self.initial.get('adapter'):
+            self.initial['adapter'] = 'native'
 
     def clean(self):
         cleaned = super().clean()

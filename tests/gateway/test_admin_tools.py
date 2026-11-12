@@ -27,6 +27,11 @@ class ToolAdminTests(TestCase):
     def change(self, tool, **overrides):
         return self.client.post(f'/admin/gateway/tool/{tool.pk}/change/', form_data(**overrides), follow=True)
 
+    def test_add_form_preselects_the_native_adapter(self):
+        # Without it the browser picks the first adapter in the list, which is an adapted tool's.
+        self.assertContains(self.client.get('/admin/gateway/tool/add/'),
+                            '<option value="native" selected>native</option>', html=True)
+
     def test_add_with_key_stores_it_encrypted(self):
         self.add(new_tool_key=KEY)
         tool = Tool.objects.get()
