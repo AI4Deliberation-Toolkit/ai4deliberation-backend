@@ -53,6 +53,15 @@ class SelectionTests(PodTestCase):
         out = self.lib(f'newest_complete_backup "{self.pod.backup}/base"')
         self.assertEqual(out.stdout.strip(), f'{self.pod.backup}/base/20261010T100000Z')
 
+    def test_newest_complete_backup_writes_no_broken_pipe_error(self):
+        # supervisord's children inherit an ignored SIGPIPE, so a reader that stops early makes the
+        # loop's printf fail with "write error: Broken pipe". Enough backups to overflow the pipe.
+        for day in range(1500):
+            self.pod.add_backup(stamp(day * 24 * HOUR))
+        out = self.lib(f"trap '' PIPE; newest_complete_backup \"{self.pod.backup}/base\"")
+        self.assertEqual(out.stdout.strip(), f'{self.pod.backup}/base/{stamp(0)}')
+        self.assertEqual(out.stderr, '')
+
     def test_no_backups(self):
         self.assertEqual(self.lib(f'newest_complete_backup "{self.pod.backup}/base"').stdout, '')
 

@@ -160,7 +160,9 @@ read_stamp() {
   return 0
 }
 
-newest_complete_backup() { complete_backups "$1" | head -n 1; }
+# sed reads to the end: `head` would close the pipe early, and with SIGPIPE ignored (supervisord's
+# children) complete_backups' printf would log "write error: Broken pipe".
+newest_complete_backup() { complete_backups "$1" | sed -n 1p; }
 
 # Read backup_label on stdin, print the start WAL file name.
 start_wal_from_label() {
