@@ -1,4 +1,4 @@
-"""The AI4D topic toolkit, as of commit 5bcee4b (spec §6.3)."""
+"""The AI4D topic toolkit, as of commit eb29297 (spec §6.3)."""
 from urllib.parse import quote
 
 from gateway.adapters.base import Adapter, Outbound, Result, ToolError
@@ -8,15 +8,18 @@ EXTRACT_PATH = '/api/topics/extract-conversation'
 # Envelope options → the toolkit's query parameters; both off by default, as in the toolkit.
 EXTRACT_OPTIONS = ('include_labels', 'include_raw')
 # Read operation → (toolkit path, required path parameters, optional query parameters). The toolkit
-# checks the values itself (language, k, topic_slug); its 400 comes back mirrored.
+# checks the values itself (language, k, topic_slug, max_per_group, min_score, min_percentile); its 400
+# comes back mirrored.
 READS = {
     'taxonomy': ('/api/topics', (), ('language',)),
     'article-topics': ('/api/topics/article/{article_id}', ('article_id',), ('include_labels', 'include_raw')),
     'similar-articles': ('/api/articles/{platform}/{article_id}/similar', ('platform', 'article_id'),
-                         ('k', 'topic_slug')),
+                         ('k', 'topic_slug', 'exclude_same_group', 'max_per_group', 'include_standard_clauses',
+                          'min_score', 'min_percentile', 'no_threshold', 'raw')),
 }
 # true/false query flags: only true is forwarded, as for extract's options.
-READ_FLAGS = frozenset({'include_labels', 'include_raw'})
+READ_FLAGS = frozenset({'include_labels', 'include_raw', 'exclude_same_group', 'include_standard_clauses',
+                        'no_threshold', 'raw'})
 # Where each operation's body carries the taxonomy version.
 VERSION_KEYS = {'extract': 'taxonomy_version', 'taxonomy': 'version', 'article-topics': 'taxonomy_version'}
 

@@ -2,7 +2,10 @@
   "platform": "wp-fixture",
   "article_id": "fixture-article-1",
   "count": 1,
+  "profile": "fixture-profile",
+  "source_standard_clause": false,
+  "threshold": 0.41,
   "results": [
-    {"platform": "wp-fixture", "article_id": "fixture-article-2", "language": "el", "raw_score": 0.73, "z_score": 2.1}
+    {"platform": "wp-fixture", "article_id": "fixture-article-2", "language": "el", "score": 0.73, "raw_score": 0.81, "z_score": 2.1, "group": null}
   ]
 }

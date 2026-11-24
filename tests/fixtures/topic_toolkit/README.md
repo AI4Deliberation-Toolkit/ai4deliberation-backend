@@ -1,6 +1,6 @@
 # Topic toolkit fixtures
 
-Written by hand from the toolkit's source at commit `5bcee4b`
+Written by hand from the toolkit's source at commit `eb29297`
 (`topic_extraction/views.py`: `ExtractConversationView`, `TopicsListingView`, `ArticleTopicView`,
 `ArticleSimilarityView`; `taxonomy.py`; taxonomy `2026-05-21-1`), not captured from a live run.
 The `extract_*` fixtures were checked against the Runpod toolkit on 2026-10-12 with the live check
@@ -20,7 +20,7 @@ proxy when asked for an uncompressed answer. The error fixtures were not checked
 - `taxonomy_400.json`: an unsupported language
 - `article_topics_200.json`: `GET /api/topics/article/fixture-article-1` (labels and raw topics off)
 - `article_topics_404.json`: no topics stored for that article
-- `similar_articles_200.json`: `GET /api/articles/wp-fixture/fixture-article-1/similar`
+- `similar_articles_200.json`: `GET /api/articles/wp-fixture/fixture-article-1/similar` (with the v2 fields `profile`, `source_standard_clause`, `threshold` and per-result `raw_score`, `z_score`, `group`; `profile` and `threshold` are null when no similarity profile is active)
 - `similar_articles_400.json`: `k` out of range
 
 `tests/gateway/test_toolkit_live.py` checks them against a real toolkit:

@@ -23,11 +23,16 @@ class LiveToolkitContractTests(SimpleTestCase):
         cls.extract_response = httpx.post(f'{cls.base_url}/api/topics/extract-conversation',
                                           json=load_fixture('extract_request.json'), headers=cls.headers, timeout=120)
 
-    def assert_same_shape(self, body, fixture_name):
-        """The fixture's top-level keys are all there, with the same JSON types."""
+    def assert_same_shape(self, body, fixture_name, nullable=()):
+        """The fixture's top-level keys are all there, with the same JSON types.
+
+        A key in `nullable` may be None live (the type check is skipped only then).
+        """
         for name, value in load_fixture(fixture_name).items():
             with self.subTest(fixture=fixture_name, field=name):
                 self.assertIn(name, body)
+                if name in nullable and body[name] is None:
+                    continue
                 self.assertIsInstance(body[name], type(value))
 
     def test_extract_still_matches_the_fixture_shape(self):
@@ -58,4 +63,4 @@ class LiveToolkitContractTests(SimpleTestCase):
         response = httpx.get(f'{self.base_url}/api/articles/wp-fixture/fixture-article-1/similar',
                              params={'k': '5'}, headers=self.headers, timeout=30)
         self.assertEqual(response.status_code, 200, response.text[:500])
-        self.assert_same_shape(response.json(), 'similar_articles_200.json')
+        self.assert_same_shape(response.json(), 'similar_articles_200.json', nullable=('profile', 'threshold'))

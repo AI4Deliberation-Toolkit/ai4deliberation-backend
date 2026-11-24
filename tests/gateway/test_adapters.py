@@ -171,6 +171,28 @@ class TopicToolkitReadTests(SimpleTestCase):
         self.assertEqual((outbound.path, outbound.params),
                          ('/api/articles/wordpress-opengov/42/similar', {'k': '5', 'topic_slug': 'public_finance'}))
 
+    def test_similar_articles_new_values_forwarded(self):
+        outbound = self.build('similar-articles', {'platform': 'p', 'article_id': '1', 'max_per_group': '2',
+                                                   'min_score': '0.4', 'min_percentile': '99'})
+        self.assertEqual(outbound.params, {'max_per_group': '2', 'min_score': '0.4', 'min_percentile': '99'})
+
+    def test_similar_articles_flags_only_when_true(self):
+        flags = ('exclude_same_group', 'include_standard_clauses', 'no_threshold', 'raw')
+        on = self.build('similar-articles', {'platform': 'p', 'article_id': '1', **{f: 'true' for f in flags}})
+        self.assertEqual(on.params, {f: 'true' for f in flags})
+        off = self.build('similar-articles', {'platform': 'p', 'article_id': '1', **{f: 'false' for f in flags}})
+        self.assertEqual(off.params, {})
+
+    def test_similar_articles_flag_must_be_true_or_false(self):
+        with self.assertRaises(GatewayError) as caught:
+            self.build('similar-articles', {'platform': 'p', 'article_id': '1', 'raw': 'yes'})
+        self.assertEqual(caught.exception.code, 'INVALID_REQUEST')
+
+    def test_similar_articles_unknown_parameter_rejected(self):
+        with self.assertRaises(GatewayError) as caught:
+            self.build('similar-articles', {'platform': 'p', 'article_id': '1', 'threshold': '0.5'})
+        self.assertEqual(caught.exception.code, 'INVALID_REQUEST')
+
     def test_path_values_are_one_encoded_segment(self):  # spec §5.6; Review Focus 5
         cases = {'../x': '..%2Fx', 'a/b': 'a%2Fb', 'a?b#c': 'a%3Fb%23c', '%2F': '%252F',
                  'άρθρο': '%CE%AC%CF%81%CE%B8%CF%81%CE%BF', '...': '...'}
