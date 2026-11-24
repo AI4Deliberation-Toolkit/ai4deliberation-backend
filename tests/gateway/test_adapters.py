@@ -187,6 +187,7 @@ class TopicToolkitReadTests(SimpleTestCase):
         with self.assertRaises(GatewayError) as caught:
             self.build('similar-articles', {'platform': 'p', 'article_id': '1', 'raw': 'yes'})
         self.assertEqual(caught.exception.code, 'INVALID_REQUEST')
+        self.assertIn('raw must be true or false', caught.exception.message)
 
     def test_similar_articles_unknown_parameter_rejected(self):
         with self.assertRaises(GatewayError) as caught:
